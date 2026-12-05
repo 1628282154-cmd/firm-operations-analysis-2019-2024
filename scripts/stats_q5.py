@@ -5,7 +5,8 @@ from __future__ import annotations
 from pathlib import Path
 
 import matplotlib.pyplot as plt
-from matplotlib.ticker import PercentFormatter
+from matplotlib.cbook import boxplot_stats
+from matplotlib.ticker import PercentFormatter, StrMethodFormatter
 import numpy as np
 import pandas as pd
 
@@ -260,19 +261,64 @@ def create_distribution_plots(
             qualified.loc[qualified["report_year"].eq(year), column].dropna()
             for year in YEARS
         ]
-        fig, ax = plt.subplots(figsize=(10, 5.8))
-        ax.boxplot(
+        annual_stats = [boxplot_stats(values)[0] for values in annual_values]
+        outside_counts = [len(stats["fliers"]) for stats in annual_stats]
+        visible_low = min(float(stats["whislo"]) for stats in annual_stats)
+        visible_high = max(float(stats["whishi"]) for stats in annual_stats)
+        visible_span = visible_high - visible_low
+        fig, ax = plt.subplots(figsize=(10.2, 6.2))
+        box = ax.boxplot(
             annual_values,
             tick_labels=[str(year) for year in YEARS],
             patch_artist=True,
-            boxprops={"facecolor": "#F2B134"},
+            showmeans=True,
+            showfliers=False,
+            meanline=False,
+            medianprops={"color": "#7a2e1d", "linewidth": 2},
+            meanprops={
+                "marker": "D",
+                "markerfacecolor": "white",
+                "markeredgecolor": "#7a2e1d",
+                "markersize": 5,
+            },
+            whiskerprops={"color": "#52666d", "linewidth": 1.15},
+            capprops={"color": "#52666d", "linewidth": 1.15},
+            boxprops={"edgecolor": "#415a5f", "linewidth": 1.15},
         )
-        ax.set_title(f"{title}年度箱形图（2019—2024 年）")
+        colors = ["#a9cfc7", "#91beb4", "#79aea3", "#659d93", "#528b82", "#427a73"]
+        for patch, color in zip(box["boxes"], colors):
+            patch.set_facecolor(color)
+            patch.set_alpha(0.92)
+        ax.set_title(f"{title}年度箱线图（2019—2024 年）", pad=14)
         ax.set_xlabel("年份")
         ax.set_ylabel(xlabel)
-        if column == "profit_margin_calc":
+        ax.set_ylim(
+            visible_low - visible_span * 0.06,
+            visible_high + visible_span * 0.08,
+        )
+        ax.grid(axis="y", color="#b8c6c2", linewidth=0.8, alpha=0.48)
+        ax.grid(axis="x", visible=False)
+        ax.set_axisbelow(True)
+        ax.spines[["top", "right"]].set_visible(False)
+        if column == "revenue":
+            ax.yaxis.set_major_formatter(StrMethodFormatter("{x:,.0f}"))
+        else:
             ax.yaxis.set_major_formatter(PercentFormatter(1.0))
-        fig.tight_layout()
+        outlier_note = "、".join(
+            f"{year} 年 {count} 个" for year, count in zip(YEARS, outside_counts)
+        )
+        ax.text(
+            0,
+            -0.18,
+            "箱体为 Q1—Q3，箱须为 1.5×IQR 范围内的实际极值；菱形为均值。"
+            f"未显示离群点：{outlier_note}。",
+            transform=ax.transAxes,
+            ha="left",
+            va="top",
+            fontsize=9,
+            color="#52666d",
+        )
+        fig.subplots_adjust(left=0.105, right=0.985, top=0.90, bottom=0.22)
         fig.savefig(box_path, dpi=180, bbox_inches="tight")
         plt.close(fig)
         paths[f"{stem}_boxplot"] = box_path
