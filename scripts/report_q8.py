@@ -228,6 +228,9 @@ def generate_html_report(
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>{escape(REPORT_TITLE)}</title>
 <style>
 :root{{--ink:#17252a;--muted:#52666d;--paper:#fffdf8;--accent:#b84c2f;--teal:#166b68;--line:#d9ddd7;--soft:#eef4f1}}
