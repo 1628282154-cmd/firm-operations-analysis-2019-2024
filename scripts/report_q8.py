@@ -276,10 +276,10 @@ footer{{padding:28px 62px;color:var(--muted);font-size:.85rem}}
 <p>2019—2024 年合并样本中，营业收入有效记录 {int(revenue_stats["valid_n"]):,} 条，均值 {_wan(revenue_stats["mean"])} 万元，中位数 {_wan(revenue_stats["median"])} 万元，最大值 {_wan(revenue_stats["maximum"])} 万元。均值远高于中位数，说明少数高收入企业显著拉高均值。</p>
 <p>利润率有效记录 {int(margin_stats["valid_n"]):,} 条，均值 {_pct(margin_stats["mean"])}，中位数 {_pct(margin_stats["median"])}，四分位区间为 {_pct(margin_stats["q1"])} 至 {_pct(margin_stats["q3"])}。中位数附近较集中，但亏损与极高利润率两侧都有明显尾部。</p>
 <div class="two">
-<figure><img src="assets/revenue_histogram.png" alt="营业收入直方图"><figcaption>营业收入原始尺度直方图，展示极强右偏。</figcaption></figure>
-<figure><img src="assets/revenue_boxplot.png" alt="营业收入箱形图"><figcaption>营业收入箱形图，高收入离群点明显。</figcaption></figure>
-<figure><img src="assets/profit_margin_histogram.png" alt="利润率直方图"><figcaption>利润率直方图，主体位于零附近并向右延伸。</figcaption></figure>
-<figure><img src="assets/profit_margin_boxplot.png" alt="利润率箱形图"><figcaption>利润率箱形图，同时存在亏损和极高值。</figcaption></figure>
+<figure><img src="assets/revenue_histogram.png" alt="营业收入分年度直方图"><figcaption>营业收入按 2019—2024 年拆分的六个年度直方图；横轴为营业收入，纵轴为企业年度数。</figcaption></figure>
+<figure><img src="assets/revenue_boxplot.png" alt="营业收入年度箱形图"><figcaption>营业收入年度箱形图；横轴为年份，纵轴为营业收入。</figcaption></figure>
+<figure><img src="assets/profit_margin_histogram.png" alt="利润率分年度直方图"><figcaption>利润率按年度拆分的六个直方图；横轴为利润率，纵轴为企业年度数。</figcaption></figure>
+<figure><img src="assets/profit_margin_boxplot.png" alt="利润率年度箱形图"><figcaption>利润率年度箱形图；横轴为年份，纵轴为利润率。</figcaption></figure>
 </div>
 <div class="callout">只看均值会高估“典型企业”的收入水平；描述经营状况时应同时报告中位数、分位数和极端值。</div>
 </section>

@@ -190,25 +190,39 @@ def create_distribution_plots(
         ("profit_margin_calc", "利润率", "利润率", "profit_margin"),
     ]
     for column, title, xlabel, stem in specs:
-        values = qualified[column].dropna()
         histogram_path = output_dir / f"{stem}_histogram.png"
         box_path = output_dir / f"{stem}_boxplot.png"
 
-        fig, ax = plt.subplots(figsize=(9, 5.4))
-        ax.hist(values, bins=30, color="#4C78A8", edgecolor="white", alpha=0.9)
-        ax.set_title(f"{title}分布直方图（2019—2024 年合并样本）")
-        ax.set_xlabel(xlabel)
-        ax.set_ylabel("企业年度数")
-        if column == "profit_margin_calc":
-            ax.xaxis.set_major_formatter(PercentFormatter(1.0))
-        fig.tight_layout()
+        fig, axes = plt.subplots(2, 3, figsize=(15, 8), sharey=False)
+        for year, ax in zip(YEARS, axes.flat):
+            values = qualified.loc[
+                qualified["report_year"].eq(year), column
+            ].dropna()
+            ax.hist(values, bins=20, color="#4C78A8", edgecolor="white", alpha=0.9)
+            ax.set_title(f"{year} 年")
+            ax.set_xlabel(xlabel)
+            ax.set_ylabel("企业年度数")
+            if column == "profit_margin_calc":
+                ax.xaxis.set_major_formatter(PercentFormatter(1.0))
+        fig.suptitle(f"{title}年度分布直方图（2019—2024 年）", fontsize=15)
+        fig.tight_layout(rect=(0, 0, 1, 0.96))
         fig.savefig(histogram_path, dpi=180, bbox_inches="tight")
         plt.close(fig)
         paths[f"{stem}_histogram"] = histogram_path
 
-        fig, ax = plt.subplots(figsize=(7, 5.2))
-        ax.boxplot(values, patch_artist=True, boxprops={"facecolor": "#F2B134"})
-        ax.set_title(f"{title}箱形图（2019—2024 年合并样本）")
+        annual_values = [
+            qualified.loc[qualified["report_year"].eq(year), column].dropna()
+            for year in YEARS
+        ]
+        fig, ax = plt.subplots(figsize=(10, 5.8))
+        ax.boxplot(
+            annual_values,
+            tick_labels=[str(year) for year in YEARS],
+            patch_artist=True,
+            boxprops={"facecolor": "#F2B134"},
+        )
+        ax.set_title(f"{title}年度箱形图（2019—2024 年）")
+        ax.set_xlabel("年份")
         ax.set_ylabel(xlabel)
         if column == "profit_margin_calc":
             ax.yaxis.set_major_formatter(PercentFormatter(1.0))
