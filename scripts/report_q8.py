@@ -25,7 +25,7 @@ def _pct(value: float) -> str:
 
 
 def _wan(value: float) -> str:
-    return f"{value:,.2f}"
+    return f"{value:,.4f}"
 
 
 def build_report_tables(
@@ -113,6 +113,58 @@ def _table_html(frame: pd.DataFrame, percent_columns: set[str] | None = None) ->
     )
 
 
+def _margin_summary_html(margin_table: pd.DataFrame) -> str:
+    row = margin_table.iloc[0]
+    rows = [
+        ("有效企业数", f"{int(row['有效企业数'])}"),
+        ("算术平均利润率", _pct(float(row["算术平均利润率"]))),
+        ("汇总比率利润率", _pct(float(row["汇总比率利润率"]))),
+        ("差异（百分点）", f"{float(row['差额（百分点）']):.2f}"),
+    ]
+    body = "".join(
+        f"<tr><th>{escape(label)}</th><td>{escape(value)}</td></tr>"
+        for label, value in rows
+    )
+    return (
+        '<div class="table-wrap"><table><thead><tr>'
+        '<th>指标</th><th>2022 年服务业</th></tr></thead>'
+        f"<tbody>{body}</tbody></table></div>"
+    )
+
+
+def _sample_scope_html(sample_table: pd.DataFrame) -> str:
+    full = sample_table.loc[sample_table["样本范围"].eq("全样本")].iloc[0]
+    balanced = sample_table.loc[sample_table["样本范围"].eq("平衡样本")].iloc[0]
+    rows = [
+        ("上年企业数", f"{int(full['上年企业数'])}", f"{int(balanced['上年企业数'])}"),
+        ("本年企业数", f"{int(full['本年企业数'])}", f"{int(balanced['本年企业数'])}"),
+        (
+            "上年平均营业收入（万元）",
+            _wan(float(full["上年平均营业收入（万元）"])),
+            _wan(float(balanced["上年平均营业收入（万元）"])),
+        ),
+        (
+            "本年平均营业收入（万元）",
+            _wan(float(full["本年平均营业收入（万元）"])),
+            _wan(float(balanced["本年平均营业收入（万元）"])),
+        ),
+        (
+            "平均营业收入差额（万元）",
+            _wan(float(full["平均营业收入差额（万元）"])),
+            _wan(float(balanced["平均营业收入差额（万元）"])),
+        ),
+    ]
+    body = "".join(
+        f"<tr><th>{escape(label)}</th><td>{escape(full_value)}</td><td>{escape(balanced_value)}</td></tr>"
+        for label, full_value, balanced_value in rows
+    )
+    return (
+        '<div class="table-wrap"><table><thead><tr>'
+        '<th>指标</th><th>全样本</th><th>平衡样本</th></tr></thead>'
+        f"<tbody>{body}</tbody></table></div>"
+    )
+
+
 def generate_html_report(
     output_dir: Path,
     asset_dir: Path,
@@ -141,11 +193,8 @@ def generate_html_report(
         report_changes["report_year_base"].eq(2023)
         & report_changes["firm_id"].eq("E000953")
     ].iloc[0]
-    margin_table_html = _table_html(
-        margin_table,
-        percent_columns={"算术平均利润率", "汇总比率利润率"},
-    )
-    sample_table_html = _table_html(sample_table)
+    margin_table_html = _margin_summary_html(margin_table)
+    sample_table_html = _sample_scope_html(sample_table)
 
     html = f"""<!doctype html>
 <html lang="zh-CN">
@@ -276,6 +325,9 @@ def validate_html_report(report_path: Path) -> dict[str, object]:
         "has_sample_table": "平衡样本" in html,
         "has_local_images": len(parser.image_sources) == len(FIGURE_FILES),
         "all_assets_exist": not missing_assets,
+        "integer_year_format": "2022 年服务业" in html and "2022.0000" not in html,
+        "integer_count_format": "187.0000" not in html,
+        "scope_axis_layout": "指标</th><th>全样本</th><th>平衡样本" in html,
         "missing_assets": missing_assets,
         "file_bytes": report_path.stat().st_size,
     }
@@ -287,6 +339,9 @@ def validate_html_report(report_path: Path) -> dict[str, object]:
             checks["has_sample_table"],
             checks["has_local_images"],
             checks["all_assets_exist"],
+            checks["integer_year_format"],
+            checks["integer_count_format"],
+            checks["scope_axis_layout"],
         ]
     ):
         raise AssertionError(checks)
@@ -324,11 +379,11 @@ def validate_report_values(
             f"{abs(sample_full['平均营业收入差额（万元）']):,.2f}"
         ),
         "full_difference_table": (
-            f"{sample_full['平均营业收入差额（万元）']:,.4f}"
+            _wan(sample_full["平均营业收入差额（万元）"])
         ),
         "balanced_difference": _wan(sample_balanced["平均营业收入差额（万元）"]),
         "balanced_difference_table": (
-            f"{sample_balanced['平均营业收入差额（万元）']:,.4f}"
+            _wan(sample_balanced["平均营业收入差额（万元）"])
         ),
     }
     result = {key: value in html for key, value in expected.items()}
