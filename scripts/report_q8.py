@@ -21,7 +21,7 @@ FIGURE_FILES = [
 
 
 def _pct(value: float) -> str:
-    return f"{value:.2%}"
+    return f"{value:.4%}"
 
 
 def _wan(value: float) -> str:
@@ -37,37 +37,49 @@ def build_report_tables(
         & industry_margin["industry_group"].eq("服务业")
     ].iloc[0]
     margin_table = pd.DataFrame(
-        [
-            {
-                "年度": 2022,
-                "行业": "服务业",
-                "有效企业数": int(margin_row["firm_years"]),
-                "算术平均利润率": margin_row["arithmetic_mean"],
-                "汇总比率利润率": margin_row["aggregate_ratio"],
-                "差额（百分点）": margin_row["difference"] * 100,
-            }
-        ]
+        {
+            "指标": [
+                "有效企业数",
+                "算术平均利润率",
+                "汇总比率利润率",
+                "差异（百分点）",
+            ],
+            "2022 年": [
+                int(margin_row["firm_years"]),
+                margin_row["arithmetic_mean"],
+                margin_row["aggregate_ratio"],
+                margin_row["difference"] * 100,
+            ],
+        }
     )
     sample_row = annual_revenue.loc[annual_revenue["pair"].eq("2020→2021")].iloc[0]
     sample_table = pd.DataFrame(
-        [
-            {
-                "样本范围": "全样本",
-                "上年企业数": int(sample_row["full_previous_n"]),
-                "本年企业数": int(sample_row["full_current_n"]),
-                "上年平均营业收入（万元）": sample_row["full_previous_mean"],
-                "本年平均营业收入（万元）": sample_row["full_current_mean"],
-                "平均营业收入差额（万元）": sample_row["full_difference"],
-            },
-            {
-                "样本范围": "平衡样本",
-                "上年企业数": int(sample_row["balanced_n"]),
-                "本年企业数": int(sample_row["balanced_n"]),
-                "上年平均营业收入（万元）": sample_row["balanced_previous_mean"],
-                "本年平均营业收入（万元）": sample_row["balanced_current_mean"],
-                "平均营业收入差额（万元）": sample_row["balanced_difference"],
-            },
-        ]
+        {
+            "指标": [
+                "全样本：企业数",
+                "全样本：平均营业收入（万元）",
+                "平衡样本：企业数",
+                "平衡样本：平均营业收入（万元）",
+            ],
+            "2020 年": [
+                int(sample_row["full_previous_n"]),
+                sample_row["full_previous_mean"],
+                int(sample_row["balanced_n"]),
+                sample_row["balanced_previous_mean"],
+            ],
+            "2021 年": [
+                int(sample_row["full_current_n"]),
+                sample_row["full_current_mean"],
+                int(sample_row["balanced_n"]),
+                sample_row["balanced_current_mean"],
+            ],
+            "差额（万元）": [
+                None,
+                sample_row["full_difference"],
+                None,
+                sample_row["balanced_difference"],
+            ],
+        }
     )
     return margin_table, sample_table
 
@@ -114,54 +126,47 @@ def _table_html(frame: pd.DataFrame, percent_columns: set[str] | None = None) ->
 
 
 def _margin_summary_html(margin_table: pd.DataFrame) -> str:
-    row = margin_table.iloc[0]
-    rows = [
-        ("有效企业数", f"{int(row['有效企业数'])}"),
-        ("算术平均利润率", _pct(float(row["算术平均利润率"]))),
-        ("汇总比率利润率", _pct(float(row["汇总比率利润率"]))),
-        ("差异（百分点）", f"{float(row['差额（百分点）']):.2f}"),
-    ]
+    rows = []
+    for _, row in margin_table.iterrows():
+        label = str(row["指标"])
+        value = row["2022 年"]
+        if label == "有效企业数":
+            rendered = f"{int(value)}"
+        elif "利润率" in label:
+            rendered = _pct(float(value))
+        else:
+            rendered = f"{float(value):.4f}"
+        rows.append((label, rendered))
     body = "".join(
         f"<tr><th>{escape(label)}</th><td>{escape(value)}</td></tr>"
         for label, value in rows
     )
     return (
         '<div class="table-wrap"><table><thead><tr>'
-        '<th>指标</th><th>2022 年服务业</th></tr></thead>'
+        '<th>指标</th><th>2022 年</th></tr></thead>'
         f"<tbody>{body}</tbody></table></div>"
     )
 
 
 def _sample_scope_html(sample_table: pd.DataFrame) -> str:
-    full = sample_table.loc[sample_table["样本范围"].eq("全样本")].iloc[0]
-    balanced = sample_table.loc[sample_table["样本范围"].eq("平衡样本")].iloc[0]
-    rows = [
-        ("上年企业数", f"{int(full['上年企业数'])}", f"{int(balanced['上年企业数'])}"),
-        ("本年企业数", f"{int(full['本年企业数'])}", f"{int(balanced['本年企业数'])}"),
-        (
-            "上年平均营业收入（万元）",
-            _wan(float(full["上年平均营业收入（万元）"])),
-            _wan(float(balanced["上年平均营业收入（万元）"])),
-        ),
-        (
-            "本年平均营业收入（万元）",
-            _wan(float(full["本年平均营业收入（万元）"])),
-            _wan(float(balanced["本年平均营业收入（万元）"])),
-        ),
-        (
-            "平均营业收入差额（万元）",
-            _wan(float(full["平均营业收入差额（万元）"])),
-            _wan(float(balanced["平均营业收入差额（万元）"])),
-        ),
-    ]
-    body = "".join(
-        f"<tr><th>{escape(label)}</th><td>{escape(full_value)}</td><td>{escape(balanced_value)}</td></tr>"
-        for label, full_value, balanced_value in rows
-    )
+    rows = []
+    for _, row in sample_table.iterrows():
+        label = str(row["指标"])
+        values = []
+        for column in ["2020 年", "2021 年", "差额（万元）"]:
+            value = row[column]
+            if pd.isna(value):
+                rendered = "—"
+            elif "企业数" in label:
+                rendered = f"{int(value)}"
+            else:
+                rendered = _wan(float(value))
+            values.append(f"<td>{escape(rendered)}</td>")
+        rows.append(f"<tr><th>{escape(label)}</th>{''.join(values)}</tr>")
     return (
         '<div class="table-wrap"><table><thead><tr>'
-        '<th>指标</th><th>全样本</th><th>平衡样本</th></tr></thead>'
-        f"<tbody>{body}</tbody></table></div>"
+        '<th>指标</th><th>2020 年</th><th>2021 年</th><th>差额（万元）</th></tr></thead>'
+        f"<tbody>{''.join(rows)}</tbody></table></div>"
     )
 
 
@@ -322,12 +327,12 @@ def validate_html_report(report_path: Path) -> dict[str, object]:
             for marker in ["问题一", "问题二", "问题三", "问题四"]
         ),
         "has_margin_table": "算术平均利润率" in html,
-        "has_sample_table": "平衡样本" in html,
+        "has_sample_table": "平衡样本：企业数" in html,
         "has_local_images": len(parser.image_sources) == len(FIGURE_FILES),
         "all_assets_exist": not missing_assets,
         "integer_year_format": "2022 年服务业" in html and "2022.0000" not in html,
         "integer_count_format": "187.0000" not in html,
-        "scope_axis_layout": "指标</th><th>全样本</th><th>平衡样本" in html,
+        "scope_axis_layout": "指标</th><th>2020 年</th><th>2021 年</th><th>差额（万元）" in html,
         "missing_assets": missing_assets,
         "file_bytes": report_path.stat().st_size,
     }
@@ -361,11 +366,11 @@ def validate_report_values(
     ].set_index("metric")
     revenue = combined.loc["营业收入"]
     margin = combined.loc["利润率"]
-    margin_row = margin_table.iloc[0]
-    sample_full = sample_table.loc[sample_table["样本范围"].eq("全样本")].iloc[0]
-    sample_balanced = sample_table.loc[
-        sample_table["样本范围"].eq("平衡样本")
-    ].iloc[0]
+    margin_row = margin_table.set_index("指标")["2022 年"]
+    sample_full = sample_table.iloc[0]
+    sample_full_mean = sample_table.iloc[1]
+    sample_balanced = sample_table.iloc[2]
+    sample_balanced_mean = sample_table.iloc[3]
     expected = {
         "firm_years": f"{len(qualified):,}",
         "firm_count": f"{qualified['firm_id'].nunique():,}",
@@ -373,17 +378,13 @@ def validate_report_values(
         "revenue_median": _wan(revenue["median"]),
         "margin_mean": _pct(margin["mean"]),
         "margin_median": _pct(margin["median"]),
-        "margin_arithmetic": _pct(margin_row["算术平均利润率"]),
-        "margin_aggregate": _pct(margin_row["汇总比率利润率"]),
-        "full_difference_abs_text": (
-            f"{abs(sample_full['平均营业收入差额（万元）']):,.2f}"
-        ),
-        "full_difference_table": (
-            _wan(sample_full["平均营业收入差额（万元）"])
-        ),
-        "balanced_difference": _wan(sample_balanced["平均营业收入差额（万元）"]),
+        "margin_arithmetic": _pct(float(margin_row["算术平均利润率"])),
+        "margin_aggregate": _pct(float(margin_row["汇总比率利润率"])),
+        "full_difference_abs_text": f"{abs(sample_full_mean['差额（万元）']):,.4f}",
+        "full_difference_table": _wan(sample_full_mean["差额（万元）"]),
+        "balanced_difference": _wan(sample_balanced_mean["差额（万元）"]),
         "balanced_difference_table": (
-            _wan(sample_balanced["平均营业收入差额（万元）"])
+            _wan(sample_balanced_mean["差额（万元）"])
         ),
     }
     result = {key: value in html for key, value in expected.items()}

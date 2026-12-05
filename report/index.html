@@ -39,14 +39,14 @@ footer{padding:28px 62px;color:var(--muted);font-size:.85rem}
 <div class="kpi"><strong>1,000</strong><span>企业数</span></div>
 <div class="kpi"><strong>5,028</strong><span>合格企业年度</span></div>
 <div class="kpi"><strong>3,584.8100</strong><span>营业收入中位数（万元）</span></div>
-<div class="kpi"><strong>8.05%</strong><span>利润率中位数</span></div>
+<div class="kpi"><strong>8.0546%</strong><span>利润率中位数</span></div>
 </section>
 
 <section class="section">
 <span class="tag">问题一</span>
 <h2>经营表现：收入高度右偏，利润率双向分化</h2>
 <p>2019—2024 年合并样本中，营业收入有效记录 4,862 条，均值 6,654.0768 万元，中位数 3,584.8100 万元，最大值 595,413.0000 万元。均值远高于中位数，说明少数高收入企业显著拉高均值。</p>
-<p>利润率有效记录 4,711 条，均值 8.23%，中位数 8.05%，四分位区间为 -2.70% 至 18.79%。中位数附近较集中，但亏损与极高利润率两侧都有明显尾部。</p>
+<p>利润率有效记录 4,711 条，均值 8.2314%，中位数 8.0546%，四分位区间为 -2.6999% 至 18.7876%。中位数附近较集中，但亏损与极高利润率两侧都有明显尾部。</p>
 <div class="two">
 <figure><img src="assets/revenue_histogram.png" alt="营业收入直方图"><figcaption>营业收入原始尺度直方图，展示极强右偏。</figcaption></figure>
 <figure><img src="assets/revenue_boxplot.png" alt="营业收入箱形图"><figcaption>营业收入箱形图，高收入离群点明显。</figcaption></figure>
@@ -60,7 +60,7 @@ footer{padding:28px 62px;color:var(--muted);font-size:.85rem}
 <span class="tag">问题二</span>
 <h2>指标算法：企业等权与收入加权给出不同答案</h2>
 <p>算术平均利润率让每家企业等权；汇总比率利润率以组内净利润合计除以营业收入合计，使高收入企业影响更大。</p>
-<div class="table-wrap"><table><thead><tr><th>指标</th><th>2022 年服务业</th></tr></thead><tbody><tr><th>有效企业数</th><td>187</td></tr><tr><th>算术平均利润率</th><td>10.23%</td></tr><tr><th>汇总比率利润率</th><td>5.92%</td></tr><tr><th>差异（百分点）</th><td>-4.31</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>指标</th><th>2022 年</th></tr></thead><tbody><tr><th>有效企业数</th><td>187</td></tr><tr><th>算术平均利润率</th><td>10.2350%</td></tr><tr><th>汇总比率利润率</th><td>5.9215%</td></tr><tr><th>差异（百分点）</th><td>-4.3135</td></tr></tbody></table></div>
 <p class="small">差额按“汇总比率利润率 − 算术平均利润率”计算，单位为百分点。</p>
 <div class="note">2022 年服务业两种方法相差 4.31 个百分点。高收入但利润率偏低的企业会压低汇总比率，却只占算术平均中的一个观测。指标没有天然的唯一正解，应与研究问题匹配。</div>
 </section>
@@ -69,7 +69,7 @@ footer{padding:28px 62px;color:var(--muted);font-size:.85rem}
 <span class="tag">问题三</span>
 <h2>样本范围：企业进出会改变“平均收入变化”</h2>
 <p>2020→2021 年，全样本平均营业收入减少 29.35 万元，但两年均有收入的同一批企业平均增加 222.96 万元。方向相反并非计算错误，而是企业构成变化造成的样本选择差异。</p>
-<div class="table-wrap"><table><thead><tr><th>指标</th><th>全样本</th><th>平衡样本</th></tr></thead><tbody><tr><th>上年企业数</th><td>756</td><td>687</td></tr><tr><th>本年企业数</th><td>794</td><td>687</td></tr><tr><th>上年平均营业收入（万元）</th><td>6,355.9286</td><td>6,365.1217</td></tr><tr><th>本年平均营业收入（万元）</th><td>6,326.5814</td><td>6,588.0788</td></tr><tr><th>平均营业收入差额（万元）</th><td>-29.3472</td><td>222.9571</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>指标</th><th>2020 年</th><th>2021 年</th><th>差额（万元）</th></tr></thead><tbody><tr><th>全样本：企业数</th><td>756</td><td>794</td><td>—</td></tr><tr><th>全样本：平均营业收入（万元）</th><td>6,355.9286</td><td>6,326.5814</td><td>-29.3472</td></tr><tr><th>平衡样本：企业数</th><td>687</td><td>687</td><td>—</td></tr><tr><th>平衡样本：平均营业收入（万元）</th><td>6,365.1217</td><td>6,588.0788</td><td>222.9571</td></tr></tbody></table></div>
 <figure><img src="assets/annual_revenue_change_20261205_v1.png" alt="相邻年份平均营业收入变化"><figcaption>全样本与平衡样本的平均营业收入差额序列。</figcaption></figure>
 <div class="callout">平衡样本控制了企业构成，但仍然不是因果设计。企业自身成长、共同冲击和均值回归都可能影响结果。</div>
 </section>
