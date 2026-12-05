@@ -110,7 +110,11 @@ def coverage_statistics(
 
 def missingness_by_year_industry(qualified: pd.DataFrame) -> pd.DataFrame:
     frame = qualified.copy()
-    frame["industry_group"] = frame["industry"].fillna("未知")
+    frame["industry_group"] = (
+        frame["industry"]
+        .replace("", np.nan)
+        .fillna("未知")
+    )
     frame["registry_unmatched"] = frame["_registry_status"].eq("unmatched")
     frame["profile_unmatched"] = frame["_profile_status"].eq("unmatched")
     frame["key_unmatched"] = frame["_key_status"].eq("unmatched")

@@ -59,7 +59,19 @@
   - `outputs/revenue_boxplot.png`
   - `outputs/profit_margin_histogram.png`
   - `outputs/profit_margin_boxplot.png`
-  - `outputs/statistics_q5_20261205_v1.xlsx`
+  - `outputs/statistics_q5_20261205_v2.xlsx`
   - `outputs/report_spot_checks_20261205_v1.xlsx`
 - 亏损抽查：`REP-E000157-2024-1`；高收入抽查：`REP-E000002-2022-1`。
 - 所有 Q5 代码单元格执行无错误。
+
+## 2026-12-05：第 6 小题
+
+- 行业利润率算法对比共 24 个“年度 × 已知行业”组。
+- 2022 年服务业算术平均利润率 10.2350%，汇总比率利润率 5.9215%，相差 -4.3135 个百分点。
+- 2020→2021 年全样本平均营业收入减少 29.35 万元，平衡样本增加 222.96 万元。
+- 2024 年行业未知 40 条、重点身份未知 86 条、任一未知 122 条。
+- 指定比较案例为 2024 年服务业，重点与非重点企业在两种样本口径下的分组结果均已保存。
+- 输出：
+  - `outputs/annual_revenue_change_20261205_v1.png`
+  - `outputs/statistics_q6_20261205_v1.xlsx`
+- 所有 Q6 代码单元格执行无错误。
