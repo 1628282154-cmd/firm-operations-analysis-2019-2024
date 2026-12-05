@@ -1,0 +1,19 @@
+# 七份课程原表只保留在本地
+data/*
+!data/README.md
+
+# 课程模板仅保留在本地
+templates/*
+!templates/README.md
+
+# Notebook 与系统缓存
+.ipynb_checkpoints/
+.ipynb_checkpoints/**
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+
+# 旧结果和临时文件
+outputs/_archive/
+*.tmp

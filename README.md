@@ -1,0 +1,48 @@
+# 第一题：企业经营分析
+
+本项目使用课程提供的 2019—2024 年合成企业数据，完成七表清洗、企业年度表构建、经营指标核对、样本比较和资料截止日回放，并制作独立中文 HTML 分析报告。
+
+## 目录结构
+
+| 路径 | 用途 |
+| --- | --- |
+| `第一题-企业经营分析.ipynb` | 正式作答 Notebook，逐步写入代码、输出和文字解释 |
+| `data/` | 七份课程原表，仅本地保存，不进入 Git 或提交包 |
+| `scripts/` | 可复用数据处理函数和辅助脚本 |
+| `notes/` | 执行计划、任务说明书和迭代经验 |
+| `logs/` | AI 交互、规则理解、运行检查与修改记录 |
+| `outputs/` | 最终合格企业年度表、统计汇总表、指定案例表和统计图 |
+| `report/` | 独立中文 HTML 分析报告及其本地资源 |
+| `templates/` | 课程模板，仅本地保存 |
+
+## 数据与运行入口
+
+七份原表应放在项目根目录的 `data/`：
+
+- `financial_batch_1.csv`
+- `financial_batch_2.xlsx`
+- `entity_crosswalk.csv`
+- `enterprise_registry.csv`
+- `enterprise_profile_history.xlsx`
+- `key_enterprise_history.xlsx`
+- `financial_indicators.csv`
+
+从本项目根目录启动 Jupyter，打开 `第一题-企业经营分析.ipynb`，按小题顺序执行。Notebook 使用相对路径 `data/`，不得直接修改原表。
+
+## 环境
+
+- Python 3.14.7
+- pandas 3.1.2
+- numpy 2.5.5
+- openpyxl 3.1.5
+- matplotlib 3.11.2
+- nbformat 5.11.1
+- nbclient 0.11.0
+- ipykernel 7.4.0
+
+完整依赖版本见 `requirements.txt`。
+
+## 已完成范围
+
+- 第 1 小题：建立项目结构、`CODEBUDDY.md`、执行计划、过程记录和本地 Git 仓库。
+- 其余小题尚未开始，严格按老师要求逐题推进。
