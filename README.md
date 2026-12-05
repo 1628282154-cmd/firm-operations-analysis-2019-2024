@@ -52,3 +52,18 @@
 - 第 6 小题：完成行业利润率算法、相邻年份样本范围和重点企业分组比较。
 - 第 7 小题：完成两个历史截止日的完整面板回放与跨时点比较。
 - 第 8 小题：完成四个问题总结、两张报告简表、独立 HTML 报告和数值资源核验。
+
+## 最终交付
+
+- 执行后的 Notebook：`第一题-企业经营分析.ipynb`
+- 独立 HTML 报告：`report/index.html`
+- 合格企业年度表：`outputs/enterprise_year_panel_20261205_v1.xlsx`
+- 统计与比较工作簿：`outputs/statistics_q5_20261205_v2.xlsx`、`outputs/statistics_q6_20261205_v1.xlsx`
+- 历史截止日比较：`outputs/historical_cutoff_comparison_20261205_v1.xlsx`
+- 报告简表：`outputs/report_tables_20261205_v1.xlsx`
+- 抽查表：`outputs/report_spot_checks_20261205_v1.xlsx`
+- 统计图：`outputs/*.png`
+
+## 复现结果
+
+已从 GitHub 重新克隆仓库到独立临时目录，放回课程七份原表并使用新内核从头运行。34 个代码单元格全部无错误；合格企业年度表仍为 5028 行、1000 家企业，企业年度键重复 0，年度分布与本地最终结果一致，HTML 及五张图片资源均可打开。
