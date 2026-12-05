@@ -60,7 +60,7 @@ footer{padding:28px 62px;color:var(--muted);font-size:.85rem}
 <span class="tag">问题二</span>
 <h2>指标算法：企业等权与收入加权给出不同答案</h2>
 <p>算术平均利润率让每家企业等权；汇总比率利润率以组内净利润合计除以营业收入合计，使高收入企业影响更大。</p>
-<div class="table-wrap"><table><thead><tr><th>指标</th><th>2022 年</th></tr></thead><tbody><tr><th>有效企业数</th><td>187</td></tr><tr><th>算术平均利润率</th><td>10.2350%</td></tr><tr><th>汇总比率利润率</th><td>5.9215%</td></tr><tr><th>差异（百分点）</th><td>-4.3135</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>指标</th><th>2019 年</th><th>2020 年</th><th>2021 年</th><th>2022 年</th><th>2023 年</th><th>2024 年</th></tr></thead><tbody><tr><th>有效企业数</th><td>175</td><td>174</td><td>190</td><td>187</td><td>197</td><td>210</td></tr><tr><th>算术平均利润率</th><td>9.7783%</td><td>6.7456%</td><td>8.6056%</td><td>10.2350%</td><td>7.9912%</td><td>10.1374%</td></tr><tr><th>汇总比率利润率</th><td>6.8393%</td><td>3.6180%</td><td>5.8045%</td><td>5.9215%</td><td>5.0204%</td><td>8.3843%</td></tr><tr><th>差异（百分点）</th><td>-2.9390</td><td>-3.1276</td><td>-2.8011</td><td>-4.3135</td><td>-2.9708</td><td>-1.7531</td></tr></tbody></table></div>
 <p class="small">差额按“汇总比率利润率 − 算术平均利润率”计算，单位为百分点。</p>
 <div class="note">2022 年服务业两种方法相差 4.31 个百分点。高收入但利润率偏低的企业会压低汇总比率，却只占算术平均中的一个观测。指标没有天然的唯一正解，应与研究问题匹配。</div>
 </section>
@@ -69,7 +69,8 @@ footer{padding:28px 62px;color:var(--muted);font-size:.85rem}
 <span class="tag">问题三</span>
 <h2>样本范围：企业进出会改变“平均收入变化”</h2>
 <p>2020→2021 年，全样本平均营业收入减少 29.35 万元，但两年均有收入的同一批企业平均增加 222.96 万元。方向相反并非计算错误，而是企业构成变化造成的样本选择差异。</p>
-<div class="table-wrap"><table><thead><tr><th>指标</th><th>2020 年</th><th>2021 年</th><th>差额（万元）</th></tr></thead><tbody><tr><th>全样本：企业数</th><td>756</td><td>794</td><td>—</td></tr><tr><th>全样本：平均营业收入（万元）</th><td>6,355.9286</td><td>6,326.5814</td><td>-29.3472</td></tr><tr><th>平衡样本：企业数</th><td>687</td><td>687</td><td>—</td></tr><tr><th>平衡样本：平均营业收入（万元）</th><td>6,365.1217</td><td>6,588.0788</td><td>222.9571</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>指标</th><th>2019 年</th><th>2020 年</th><th>2021 年</th><th>2022 年</th><th>2023 年</th><th>2024 年</th></tr></thead><tbody><tr><th>全样本企业数</th><td>733</td><td>756</td><td>794</td><td>825</td><td>866</td><td>888</td></tr><tr><th>全样本平均营业收入（万元）</th><td>5,890.1130</td><td>6,355.9286</td><td>6,326.5814</td><td>6,852.7905</td><td>7,027.4081</td><td>7,282.6502</td></tr><tr><th>全样本：差额（万元）</th><td>—</td><td>465.8157</td><td>-29.3472</td><td>526.2090</td><td>174.6176</td><td>255.2421</td></tr><tr><th>平衡样本企业数（与上年比较）</th><td>—</td><td>671</td><td>687</td><td>714</td><td>752</td><td>784</td></tr><tr><th>平衡样本：上年平均营业收入（万元）</th><td>—</td><td>6,000.2169</td><td>6,365.1217</td><td>6,382.1154</td><td>6,822.1367</td><td>7,011.8285</td></tr><tr><th>平衡样本：本年平均营业收入（万元）</th><td>—</td><td>6,503.9476</td><td>6,588.0788</td><td>6,756.4380</td><td>7,105.1809</td><td>7,293.6339</td></tr><tr><th>平衡样本：差额（万元）</th><td>—</td><td>503.7307</td><td>222.9571</td><td>374.3226</td><td>283.0442</td><td>281.8054</td></tr></tbody></table></div>
+<p class="small">课程合成数据的报告年度为 2019—2024 年，没有 2025 年报告记录，因此表格不构造 2025 年值；2020—2024 年各列的平衡样本分别对应其与上一年组成的相邻年度样本。</p>
 <figure><img src="assets/annual_revenue_change_20261205_v1.png" alt="相邻年份平均营业收入变化"><figcaption>全样本与平衡样本的平均营业收入差额序列。</figcaption></figure>
 <div class="callout">平衡样本控制了企业构成，但仍然不是因果设计。企业自身成长、共同冲击和均值回归都可能影响结果。</div>
 </section>

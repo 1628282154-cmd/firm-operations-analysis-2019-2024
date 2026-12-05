@@ -32,10 +32,9 @@ def build_report_tables(
     industry_margin: pd.DataFrame,
     annual_revenue: pd.DataFrame,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
-    margin_row = industry_margin.loc[
-        industry_margin["year"].eq(2022)
-        & industry_margin["industry_group"].eq("服务业")
-    ].iloc[0]
+    service = industry_margin.loc[
+        industry_margin["industry_group"].eq("服务业")
+    ].set_index("year")
     margin_table = pd.DataFrame(
         {
             "指标": [
@@ -44,41 +43,58 @@ def build_report_tables(
                 "汇总比率利润率",
                 "差异（百分点）",
             ],
-            "2022 年": [
-                int(margin_row["firm_years"]),
-                margin_row["arithmetic_mean"],
-                margin_row["aggregate_ratio"],
-                margin_row["difference"] * 100,
-            ],
+            **{
+                f"{year} 年": [
+                    int(service.loc[year, "firm_years"]),
+                    service.loc[year, "arithmetic_mean"],
+                    service.loc[year, "aggregate_ratio"],
+                    service.loc[year, "difference"] * 100,
+                ]
+                for year in range(2019, 2025)
+            },
         }
     )
-    sample_row = annual_revenue.loc[annual_revenue["pair"].eq("2020→2021")].iloc[0]
+    pair_by_current_year = annual_revenue.set_index("current_year")
+    first_year = int(annual_revenue.iloc[0]["previous_year"])
+    full_counts = {first_year: int(annual_revenue.iloc[0]["full_previous_n"])}
+    full_means = {first_year: annual_revenue.iloc[0]["full_previous_mean"]}
+    full_differences = {first_year: None}
+    balanced_counts = {first_year: None}
+    balanced_previous_means = {first_year: None}
+    balanced_current_means = {first_year: None}
+    balanced_differences = {first_year: None}
+    for year in range(first_year + 1, 2025):
+        row = pair_by_current_year.loc[year]
+        full_counts[year] = int(row["full_current_n"])
+        full_means[year] = row["full_current_mean"]
+        full_differences[year] = row["full_difference"]
+        balanced_counts[year] = int(row["balanced_n"])
+        balanced_previous_means[year] = row["balanced_previous_mean"]
+        balanced_current_means[year] = row["balanced_current_mean"]
+        balanced_differences[year] = row["balanced_difference"]
     sample_table = pd.DataFrame(
         {
             "指标": [
-                "全样本：企业数",
-                "全样本：平均营业收入（万元）",
-                "平衡样本：企业数",
-                "平衡样本：平均营业收入（万元）",
+                "全样本企业数",
+                "全样本平均营业收入（万元）",
+                "全样本：差额（万元）",
+                "平衡样本企业数（与上年比较）",
+                "平衡样本：上年平均营业收入（万元）",
+                "平衡样本：本年平均营业收入（万元）",
+                "平衡样本：差额（万元）",
             ],
-            "2020 年": [
-                int(sample_row["full_previous_n"]),
-                sample_row["full_previous_mean"],
-                int(sample_row["balanced_n"]),
-                sample_row["balanced_previous_mean"],
-            ],
-            "2021 年": [
-                int(sample_row["full_current_n"]),
-                sample_row["full_current_mean"],
-                int(sample_row["balanced_n"]),
-                sample_row["balanced_current_mean"],
-            ],
-            "差额（万元）": [
-                None,
-                sample_row["full_difference"],
-                None,
-                sample_row["balanced_difference"],
-            ],
+            **{
+                f"{year} 年": [
+                    full_counts[year],
+                    full_means[year],
+                    full_differences[year],
+                    balanced_counts[year],
+                    balanced_previous_means[year],
+                    balanced_current_means[year],
+                    balanced_differences[year],
+                ]
+                for year in range(first_year, 2025)
+            },
         }
     )
     return margin_table, sample_table
@@ -126,34 +142,40 @@ def _table_html(frame: pd.DataFrame, percent_columns: set[str] | None = None) ->
 
 
 def _margin_summary_html(margin_table: pd.DataFrame) -> str:
+    years = [column for column in margin_table.columns if column.endswith("年")]
+    headers = "".join(f"<th>{escape(year)}</th>" for year in years)
     rows = []
     for _, row in margin_table.iterrows():
         label = str(row["指标"])
-        value = row["2022 年"]
-        if label == "有效企业数":
-            rendered = f"{int(value)}"
-        elif "利润率" in label:
-            rendered = _pct(float(value))
-        else:
-            rendered = f"{float(value):.4f}"
-        rows.append((label, rendered))
+        cells = []
+        for year in years:
+            value = row[year]
+            if label == "有效企业数":
+                rendered = f"{int(value)}"
+            elif "利润率" in label:
+                rendered = _pct(float(value))
+            else:
+                rendered = f"{float(value):.4f}"
+            cells.append(f"<td>{escape(rendered)}</td>")
+        rows.append(f"<tr><th>{escape(label)}</th>{''.join(cells)}</tr>")
     body = "".join(
-        f"<tr><th>{escape(label)}</th><td>{escape(value)}</td></tr>"
-        for label, value in rows
+        row for row in rows
     )
     return (
         '<div class="table-wrap"><table><thead><tr>'
-        '<th>指标</th><th>2022 年</th></tr></thead>'
+        f"<th>指标</th>{headers}</tr></thead>"
         f"<tbody>{body}</tbody></table></div>"
     )
 
 
 def _sample_scope_html(sample_table: pd.DataFrame) -> str:
+    years = [column for column in sample_table.columns if column.endswith("年")]
+    headers = "".join(f"<th>{escape(year)}</th>" for year in years)
     rows = []
     for _, row in sample_table.iterrows():
         label = str(row["指标"])
         values = []
-        for column in ["2020 年", "2021 年", "差额（万元）"]:
+        for column in years:
             value = row[column]
             if pd.isna(value):
                 rendered = "—"
@@ -165,7 +187,7 @@ def _sample_scope_html(sample_table: pd.DataFrame) -> str:
         rows.append(f"<tr><th>{escape(label)}</th>{''.join(values)}</tr>")
     return (
         '<div class="table-wrap"><table><thead><tr>'
-        '<th>指标</th><th>2020 年</th><th>2021 年</th><th>差额（万元）</th></tr></thead>'
+        f"<th>指标</th>{headers}</tr></thead>"
         f"<tbody>{''.join(rows)}</tbody></table></div>"
     )
 
@@ -273,6 +295,7 @@ footer{{padding:28px 62px;color:var(--muted);font-size:.85rem}}
 <h2>样本范围：企业进出会改变“平均收入变化”</h2>
 <p>2020→2021 年，全样本平均营业收入减少 29.35 万元，但两年均有收入的同一批企业平均增加 222.96 万元。方向相反并非计算错误，而是企业构成变化造成的样本选择差异。</p>
 {sample_table_html}
+<p class="small">课程合成数据的报告年度为 2019—2024 年，没有 2025 年报告记录，因此表格不构造 2025 年值；2020—2024 年各列的平衡样本分别对应其与上一年组成的相邻年度样本。</p>
 <figure><img src="assets/annual_revenue_change_20261205_v1.png" alt="相邻年份平均营业收入变化"><figcaption>全样本与平衡样本的平均营业收入差额序列。</figcaption></figure>
 <div class="callout">平衡样本控制了企业构成，但仍然不是因果设计。企业自身成长、共同冲击和均值回归都可能影响结果。</div>
 </section>
@@ -327,12 +350,14 @@ def validate_html_report(report_path: Path) -> dict[str, object]:
             for marker in ["问题一", "问题二", "问题三", "问题四"]
         ),
         "has_margin_table": "算术平均利润率" in html,
-        "has_sample_table": "平衡样本：企业数" in html,
+        "has_sample_table": "平衡样本企业数" in html,
         "has_local_images": len(parser.image_sources) == len(FIGURE_FILES),
         "all_assets_exist": not missing_assets,
         "integer_year_format": "2022 年服务业" in html and "2022.0000" not in html,
         "integer_count_format": "187.0000" not in html,
-        "scope_axis_layout": "指标</th><th>2020 年</th><th>2021 年</th><th>差额（万元）" in html,
+        "scope_axis_layout": all(
+            f"<th>{year} 年</th>" in html for year in range(2019, 2025)
+        ),
         "missing_assets": missing_assets,
         "file_bytes": report_path.stat().st_size,
     }
@@ -366,11 +391,8 @@ def validate_report_values(
     ].set_index("metric")
     revenue = combined.loc["营业收入"]
     margin = combined.loc["利润率"]
-    margin_row = margin_table.set_index("指标")["2022 年"]
-    sample_full = sample_table.iloc[0]
-    sample_full_mean = sample_table.iloc[1]
-    sample_balanced = sample_table.iloc[2]
-    sample_balanced_mean = sample_table.iloc[3]
+    margin_by_label = margin_table.set_index("指标")
+    sample_by_label = sample_table.set_index("指标")
     expected = {
         "firm_years": f"{len(qualified):,}",
         "firm_count": f"{qualified['firm_id'].nunique():,}",
@@ -378,13 +400,19 @@ def validate_report_values(
         "revenue_median": _wan(revenue["median"]),
         "margin_mean": _pct(margin["mean"]),
         "margin_median": _pct(margin["median"]),
-        "margin_arithmetic": _pct(float(margin_row["算术平均利润率"])),
-        "margin_aggregate": _pct(float(margin_row["汇总比率利润率"])),
-        "full_difference_abs_text": f"{abs(sample_full_mean['差额（万元）']):,.4f}",
-        "full_difference_table": _wan(sample_full_mean["差额（万元）"]),
-        "balanced_difference": _wan(sample_balanced_mean["差额（万元）"]),
-        "balanced_difference_table": (
-            _wan(sample_balanced_mean["差额（万元）"])
+        "margin_arithmetic": _pct(float(margin_by_label.loc["算术平均利润率", "2022 年"])),
+        "margin_aggregate": _pct(float(margin_by_label.loc["汇总比率利润率", "2022 年"])),
+        "full_difference_abs_text": (
+            f"{abs(sample_by_label.loc['全样本：差额（万元）', '2021 年']):,.4f}"
+        ),
+        "full_difference_table": _wan(
+            sample_by_label.loc["全样本：差额（万元）", "2021 年"]
+        ),
+        "balanced_difference": _wan(
+            sample_by_label.loc["平衡样本：差额（万元）", "2021 年"]
+        ),
+        "balanced_difference_table": _wan(
+            sample_by_label.loc["平衡样本：差额（万元）", "2021 年"]
         ),
     }
     result = {key: value in html for key, value in expected.items()}
