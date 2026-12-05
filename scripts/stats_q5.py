@@ -195,9 +195,59 @@ def create_distribution_plots(
 
         values = qualified[column].dropna()
         fig, ax = plt.subplots(figsize=(9, 5.4))
-        ax.hist(values, bins=30, color="#4C78A8", edgecolor="white", alpha=0.9)
+        if column == "revenue":
+            positive = values.loc[values.gt(0)]
+            bins = np.logspace(
+                np.log10(positive.min()),
+                np.log10(positive.max()),
+                60,
+            )
+            ax.hist(
+                positive,
+                bins=bins,
+                color="#4C78A8",
+                edgecolor="white",
+                alpha=0.9,
+            )
+            ax.set_xscale("log")
+            ax.set_xlabel(f"{xlabel}，对数刻度")
+            zero_count = int(values.eq(0).sum())
+            ax.text(
+                0.99,
+                0.95,
+                f"零营业收入企业年度：{zero_count}",
+                transform=ax.transAxes,
+                ha="right",
+                va="top",
+                fontsize=9,
+                color="#475960",
+            )
+        else:
+            lower = float(values.quantile(0.01))
+            upper = float(values.quantile(0.99))
+            below = int(values.lt(lower).sum())
+            above = int(values.gt(upper).sum())
+            ax.hist(
+                values,
+                bins=60,
+                range=(lower, upper),
+                color="#4C78A8",
+                edgecolor="white",
+                alpha=0.9,
+            )
+            ax.text(
+                0.99,
+                0.95,
+                f"图示范围：P1—P99\n低于 P1：{below} 个；高于 P99：{above} 个（未入图）",
+                transform=ax.transAxes,
+                ha="right",
+                va="top",
+                fontsize=9,
+                color="#475960",
+                bbox={"facecolor": "white", "edgecolor": "#d4dcd9", "pad": 5},
+            )
+            ax.set_xlabel(xlabel)
         ax.set_title(f"{title}分布直方图（2019—2024 年合并样本）")
-        ax.set_xlabel(xlabel)
         ax.set_ylabel("企业年度数")
         if column == "profit_margin_calc":
             ax.xaxis.set_major_formatter(PercentFormatter(1.0))
