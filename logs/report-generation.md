@@ -1,0 +1,42 @@
+# HTML 报告生成记录
+
+日期：2026-12-05
+
+## 调用方式
+
+在 Notebook 第 8 小题执行 `scripts/report_q8.py`。生成函数读取以下实际运行结果：
+
+- `qualified_panel_q4`：5028 个合格企业年度；
+- `distribution_q5`：营业收入与利润率分布统计；
+- `report_margin_table_q8`：2022 年服务业两种利润率算法；
+- `report_sample_table_q8`：2020→2021 年全样本与平衡样本比较；
+- `q7_report_change_detail`：报告版本变化案例；
+- `outputs/` 中的本地统计图。
+
+## 报告要求
+
+独立 HTML 必须完整回答：
+
+1. 营业收入与利润率的分布特征；
+2. 算术平均与汇总比率利润率的差异；
+3. 样本范围如何改变平均营业收入变化；
+4. 两个截止日下可观察记录的差异和研究边界。
+
+报告必须包含两张对比简表及相关统计图，不得以 Notebook 导出的网页代替。
+
+## 实际输出
+
+- `report/index.html`
+- `report/assets/revenue_histogram.png`
+- `report/assets/revenue_boxplot.png`
+- `report/assets/profit_margin_histogram.png`
+- `report/assets/profit_margin_boxplot.png`
+- `report/assets/annual_revenue_change_20261205_v1.png`
+
+## 核验
+
+- 四个问题均有独立章节；
+- 两张简表存在；
+- 5 张图片均通过相对路径加载；
+- KPI 和表格关键数值与 Notebook 变量一致；
+- 报告未使用外部网页资源。
