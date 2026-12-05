@@ -503,11 +503,12 @@ class Q3Result:
 def build_q3(
     cleaned_tables: dict[str, pd.DataFrame],
     identity_rejections: pd.DataFrame,
+    cutoff: pd.Timestamp = CUTOFF,
 ) -> Q3Result:
     visible_tables: dict[str, pd.DataFrame] = {}
     visibility_audit: dict[str, dict[str, int]] = {}
     for name, frame in cleaned_tables.items():
-        visible_tables[name], visibility_audit[name] = split_visible(frame)
+        visible_tables[name], visibility_audit[name] = split_visible(frame, cutoff)
 
     firm_match_audit: dict[str, dict[str, int]] = {}
     firm_match_examples: dict[str, pd.DataFrame] = {}
@@ -531,7 +532,7 @@ def build_q3(
         ignore_index=True,
     )
     reconciliation = reconcile_report_copies(
-        reports, identity_rejections, cutoff=CUTOFF
+        reports, identity_rejections, cutoff=cutoff
     )
     selected_reports, version_audit = select_report_versions(reconciliation)
     selected_reports = selected_reports.reset_index(drop=True)
