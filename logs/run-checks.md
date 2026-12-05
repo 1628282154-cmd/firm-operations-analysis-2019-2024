@@ -47,3 +47,19 @@
 - 两次合法 ROE 均可计算 3321 条，其中版本差异导致不同 82 条。
 - 最终剔除 3 个企业年度，保留 5028 个企业年度、1000 家企业。
 - 输出文件：`outputs/enterprise_year_panel_20261205_v1.xlsx`；重新读取后形状为 5028 × 64，企业年度键无重复。
+
+## 2026-12-05：第 5 小题
+
+- 2019—2024 年可确认存续企业分别为 784、827、870、906、940、967 家。
+- 每年“有合格报告 + 有报告未合格 + 无报告”三类之和均与可确认存续企业数一致。
+- 匹配与缺失统计共 34 个年度 × 行业分组。
+- 六年合并营业收入有效 4862 条；利润率有效 4711 条。
+- 生成四张统计图和两个工作簿：
+  - `outputs/revenue_histogram.png`
+  - `outputs/revenue_boxplot.png`
+  - `outputs/profit_margin_histogram.png`
+  - `outputs/profit_margin_boxplot.png`
+  - `outputs/statistics_q5_20261205_v1.xlsx`
+  - `outputs/report_spot_checks_20261205_v1.xlsx`
+- 亏损抽查：`REP-E000157-2024-1`；高收入抽查：`REP-E000002-2022-1`。
+- 所有 Q5 代码单元格执行无错误。
