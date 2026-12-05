@@ -308,8 +308,8 @@ footer{{padding:28px 62px;color:var(--muted);font-size:.85rem}}
 <h2>披露时点：早期截止日只能使用当时可见的资料</h2>
 <p>历史回放不是简单删除未来年份，而是把财报版本、指标公布、企业属性和名录修订全部按当时是否可见重新判断。</p>
 <div class="timeline">
-<div class="timecard"><strong>E000970 · 2022 年报告</strong><p>2023-07-01：选用 {escape(str(case_2022["report_id_early"]))}，营业收入 {_wan(case_2022["revenue_early"])} 万元。</p><p>2026-01-01：选用 {escape(str(case_2022["report_id_base"]))}，营业收入 {_wan(case_2022["revenue_base"])} 万元。</p><p class="small">新版本明确替代旧版本。</p></div>
-<div class="timecard"><strong>E000953 · 2023 年报告</strong><p>2024-07-01：选用 {escape(str(case_2023["report_id_early"]))}，营业收入 {_wan(case_2023["revenue_early"])} 万元。</p><p>2026-01-01：选用 {escape(str(case_2023["report_id_base"]))}，营业收入 {_wan(case_2023["revenue_base"])} 万元。</p><p class="small">两个时点均只能根据当时公开记录判断。</p></div>
+<div class="timecard" data-firm="E000970" data-year="2022" data-early-id="{escape(str(case_2022["report_id_early"]))}" data-base-id="{escape(str(case_2022["report_id_base"]))}"><strong>E000970 · 2022 年报告</strong><p>2023-07-01：选用 {escape(str(case_2022["report_id_early"]))}，营业收入 {_wan(case_2022["revenue_early"])} 万元。</p><p>2026-01-01：选用 {escape(str(case_2022["report_id_base"]))}，营业收入 {_wan(case_2022["revenue_base"])} 万元。</p><p class="small">新版本明确替代旧版本。</p></div>
+<div class="timecard" data-firm="E000953" data-year="2023" data-early-id="{escape(str(case_2023["report_id_early"]))}" data-base-id="{escape(str(case_2023["report_id_base"]))}"><strong>E000953 · 2023 年报告</strong><p>2024-07-01：选用 {escape(str(case_2023["report_id_early"]))}，营业收入 {_wan(case_2023["revenue_early"])} 万元。</p><p>2026-01-01：选用 {escape(str(case_2023["report_id_base"]))}，营业收入 {_wan(case_2023["revenue_base"])} 万元。</p><p class="small">两个时点均只能根据当时公开记录判断。</p></div>
 </div>
 <p>早期面板反映“站在当时能够作出的判断”；基准面板加入了此后公开的修订和指标。两者变化首先应解释为信息可得性与版本变化，不能直接解释为企业在历史时点发生了同样幅度的经营变化。</p>
 </section>
@@ -337,7 +337,10 @@ class _AssetParser(HTMLParser):
                 self.image_sources.append(values["src"])
 
 
-def validate_html_report(report_path: Path) -> dict[str, object]:
+def validate_html_report(
+    report_path: Path,
+    report_changes: pd.DataFrame | None = None,
+) -> dict[str, object]:
     html = report_path.read_text(encoding="utf-8")
     parser = _AssetParser()
     parser.feed(html)
@@ -364,6 +367,24 @@ def validate_html_report(report_path: Path) -> dict[str, object]:
         "missing_assets": missing_assets,
         "file_bytes": report_path.stat().st_size,
     }
+    if report_changes is not None:
+        expected_cases = {
+            ("E000970", 2022): None,
+            ("E000953", 2023): None,
+        }
+        report_id_checks = []
+        for (firm_id, year), _ in expected_cases.items():
+            row = report_changes.loc[
+                report_changes["firm_id"].eq(firm_id)
+                & report_changes["report_year_base"].eq(year)
+            ].iloc[0]
+            marker = (
+                f'data-firm="{escape(str(firm_id))}" data-year="{year}" '
+                f'data-early-id="{escape(str(row["report_id_early"]))}" '
+                f'data-base-id="{escape(str(row["report_id_base"]))}"'
+            )
+            report_id_checks.append(marker in html)
+        checks["report_ids_match_outputs"] = all(report_id_checks)
     if not all(
         [
             checks["has_title"],
@@ -375,6 +396,7 @@ def validate_html_report(report_path: Path) -> dict[str, object]:
             checks["integer_year_format"],
             checks["integer_count_format"],
             checks["scope_axis_layout"],
+            checks.get("report_ids_match_outputs", True),
         ]
     ):
         raise AssertionError(checks)
